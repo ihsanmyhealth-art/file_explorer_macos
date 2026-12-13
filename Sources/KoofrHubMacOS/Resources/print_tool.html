@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Koofr Hub Print Preprocessor</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 24px; color: #1a1a1a; }
+    .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid #ccc; background: #0a84ff; color: #fff; cursor: pointer; }
+    #preview { border: 1px solid #ddd; border-radius: 10px; padding: 16px; min-height: 420px; }
+    @media print { .bar { display: none; } #preview { border: none; padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <input type="file" id="picker" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.html" />
+    <button onclick="window.print()">Print Document</button>
+  </div>
+  <div id="preview">Select a file above or print directly from Koofr Hub.</div>
+  <script>
+    document.getElementById('picker').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const preview = document.getElementById('preview');
+      const url = URL.createObjectURL(file);
+      if (file.type.startsWith('image/')) {
+        preview.innerHTML = `<img src="${url}" style="max-width:100%;height:auto;" />`;
+      } else if (file.type === 'application/pdf') {
+        preview.innerHTML = `<iframe src="${url}" style="width:100%;height:600px;border:none;"></iframe>`;
+      } else {
+        file.text().then(t => { preview.textContent = t; });
+      }
+    });
+  </script>
+</body>
+</html>
