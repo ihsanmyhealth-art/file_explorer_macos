@@ -70,10 +70,13 @@ final class LocalRepository {
     }
 
     func listCategory(_ category: LibraryCategory, showHidden: Bool) -> [FileNode] {
-        let roots = [downloadsDirectory, documentsDirectory, desktopDirectory,
-                     fm.urls(for: .picturesDirectory, in: .userDomainMask).first,
-                     fm.urls(for: .moviesDirectory, in: .userDomainMask).first,
-                     fm.urls(for: .musicDirectory, in: .userDomainMask).first].compactMap { $0 }
+        let rawRoots: [URL?] = [
+            downloadsDirectory, documentsDirectory, desktopDirectory,
+            fm.urls(for: .picturesDirectory, in: .userDomainMask).first,
+            fm.urls(for: .moviesDirectory, in: .userDomainMask).first,
+            fm.urls(for: .musicDirectory, in: .userDomainMask).first
+        ]
+        let roots = rawRoots.compactMap { $0 }
         var matched: [FileNode] = []
         let sevenDaysAgoMs = Int64((Date().timeIntervalSince1970 - 7 * 86400) * 1000)
 
@@ -86,7 +89,8 @@ final class LocalRepository {
 
             for case let fileUrl as URL in enumerator {
                 if matched.count >= 500 { break }
-                let vals = try? fileUrl.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey, .contentModificationDateKey])
+                let keys: Set<URLResourceKey> = [.isDirectoryKey, .fileSizeKey, .contentModificationDateKey]
+                let vals = try? fileUrl.resourceValues(forKeys: keys)
                 if vals?.isDirectory == true { continue }
                 let modMs = Int64((vals?.contentModificationDate?.timeIntervalSince1970 ?? 0) * 1000)
                 let node = FileNode(
